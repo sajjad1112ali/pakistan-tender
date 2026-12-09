@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>Pakistan Tender Listings</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --muted: #64748b;
+      --line: #e9edf3;
+      --line-strong: #dde3ec;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --page: #f4f6fa;
+      --accent: #0f766e;
+      --accent-bright: #10b981;
+      --accent-soft: #e7f6f0;
+      --accent-line: #b9e6d4;
+      --inactive-opacity: .46;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .05);
+      --shadow-active: 0 8px 24px rgba(15, 118, 110, .12), 0 2px 6px rgba(15, 118, 110, .08);
+      --radius: 16px;
+      --ease: cubic-bezier(.4, 0, .2, 1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 500px at 50% -260px, #ffffff 0%, transparent 70%),
+        var(--page);
+      color: var(--ink);
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-feature-settings: "cv11", "ss01";
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    main {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 16px 12px 40px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      margin: 0 2px 140px;
+      flex-wrap: wrap;
+    }
+    .count-control, .active-control {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -.005em;
+    }
+    select {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 32px 9px 12px;
+      font: inherit;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color .18s var(--ease), box-shadow .18s var(--ease), transform .12s var(--ease);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+    }
+    select:hover { border-color: #c9d2df; box-shadow: var(--shadow-md); }
+    select:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .16);
+    }
+    .active-control {
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px 6px 8px;
+      border-radius: 11px;
+      transition: background .18s var(--ease);
+    }
+    .active-control:hover { background: rgba(15, 23, 42, .04); }
+    .active-control input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+    .list {
+      display: grid;
+      gap: 11px;
+    }
+    .tender {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 16px 15px;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+      transition:
+        opacity .22s var(--ease),
+        border-color .22s var(--ease),
+        background .22s var(--ease),
+        box-shadow .22s var(--ease),
+        transform .22s var(--ease);
+    }
+    .tender:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .serial {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: background .22s var(--ease), color .22s var(--ease);
+    }
+    .tender-content { min-width: 0; }
+    .title-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 650;
+      letter-spacing: -.015em;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+    .description {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.58;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+    .status {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      background: #f1f5f9;
+      color: #64748b;
+      transition: background .22s var(--ease), color .22s var(--ease);
+    }
+    .status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .tender.is-active {
+      border-color: var(--accent-line);
+      background: linear-gradient(180deg, #ffffff 0%, #f4fdf9 100%);
+      box-shadow: var(--shadow-active);
+    }
+    .tender.is-active::before {
+      content: "";
+      position: absolute;
+      inset: 14px auto 14px 0;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+    }
+    .tender.is-active .serial {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tender.is-active .status {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-line);
+    }
+    .tender.is-dimmed {
+      opacity: var(--inactive-opacity);
+      filter: saturate(.85);
+    }
+    .tender.is-dimmed:hover {
+      opacity: .72;
+      filter: none;
+    }
+    @media (min-width: 600px) {
+      main { padding: 28px 20px 56px; }
+      .controls { margin-bottom: 100px;  }
+      .tender { padding: 18px 19px; grid-template-columns: 34px minmax(0, 1fr); gap: 13px; }
+      .serial { width: 30px; height: 30px; border-radius: 9px; font-size: 12px; }
+      h2 { font-size: 16px; }
+      .description { font-size: 13px; }
+      .list { gap: 12px; }
+    }
+    @media (max-width: 360px) {
+      .controls { align-items: flex-start; }
+      .title-line { flex-wrap: wrap; }
+      .status { margin-top: 1px; }
+      .tender { grid-template-columns: 26px minmax(0, 1fr); gap: 9px; }
+      .serial { width: 24px; height: 24px; font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+      .tender:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="controls" aria-label="Tender list controls">
+      <label class="count-control">
+        Show
+        <select id="tenderCount" aria-label="Number of tenders">
+          <option value="30">30 tenders</option>
+          <option value="50" selected>50 tenders</option>
+        </select>
+      </label>
+      <label class="active-control">
+        <input id="highlightActive" type="checkbox" checked>
+        Highlight active tenders
+      </label>
+    </section>
+    <section class="list" id="tenderList" aria-label="Tender listings"></section>
+  </main>
+
+  <script>
+    const tenderTitles = [
+      ["Supply of Office Stationery and Consumables", "Supply and delivery of paper, files, printer supplies and general office stationery."],
+      ["Procurement of Desktop Computers and Accessories", "Supply of desktop computers, monitors, keyboards and related accessories."],
+      ["Repair and Maintenance of Government Vehicles", "Annual maintenance and repair services for the department's vehicle fleet."],
+      ["Construction of Boundary Wall at Public School", "Civil works including site preparation, masonry, plastering and finishing."],
+      ["Supply of Medical Equipment for District Hospital", "Supply, installation and commissioning of essential medical equipment."],
+      ["IT Network Infrastructure Upgrade", "Upgrade of network switches, structured cabling and wireless access points."],
+      ["Provision of Janitorial and Cleaning Services", "Daily cleaning and facility support services for office premises."],
+      ["Renovation of Administrative Office Building", "Interior renovation, electrical works, flooring and associated improvements."],
+      ["Supply of Laboratory Chemicals and Glassware", "Provision of laboratory-grade chemicals, glassware and safety consumables."],
+      ["Installation of Solar Power System", "Design, supply and installation of a rooftop solar power solution."],
+      ["Printing and Supply of Educational Textbooks", "Printing, binding and delivery of textbooks for public-sector schools."],
+      ["Procurement of Fire Safety and Protection Equipment", "Supply of fire extinguishers, alarms, emergency signs and safety equipment."],
+      ["Road Rehabilitation and Asphalt Works", "Rehabilitation of damaged road sections and associated drainage works."],
+      ["Supply of Furniture for Training Facilities", "Supply of desks, chairs, cabinets and furniture for training rooms."],
+      ["Annual Software Licensing and Support", "Provision and renewal of software licences with technical support."],
+      ["Water Filtration Plant Maintenance", "Preventive and corrective maintenance of water filtration equipment."],
+      ["Supply of Personal Protective Equipment", "Supply of helmets, gloves, safety shoes, vests and protective clothing."],
+      ["CCTV Surveillance System Installation", "Supply, installation and configuration of cameras and monitoring equipment."],
+      ["Consultancy Services for Feasibility Study", "Technical and financial feasibility assessment with a final project report."],
+      ["Procurement of Air Conditioning Units", "Supply, installation and testing of energy-efficient air conditioning units."],
+      ["Upgradation of Public Health Facility", "Building improvement works, plumbing, electrical and finishing activities."],
+      ["Supply of Diesel Generator and Accessories", "Supply, installation and commissioning of standby power equipment."],
+      ["Development of E-Governance Portal", "Design, development, testing and deployment of a public-facing web portal."],
+      ["Pest Control Services for Office Buildings", "Scheduled pest management and treatment services for office facilities."],
+      ["Supply of Sports Equipment for Schools", "Supply of indoor and outdoor sports equipment for school activities."],
+      ["Maintenance of Elevators and Lifts", "Routine inspection, servicing and emergency repair support."],
+      ["Procurement of Hospital Beds and Mattresses", "Supply and delivery of patient beds, mattresses and bedside cabinets."],
+      ["Construction of Community Water Supply Scheme", "Construction of water supply infrastructure, pipelines and storage."],
+      ["Supply of Photocopiers and Printers", "Supply, delivery and setup of multifunction printers and photocopiers."],
+      ["Geotechnical Investigation and Soil Testing", "Field investigation, laboratory testing and preparation of technical reports."],
+      ["Outsourcing of Helpdesk Support Services", "User support, issue tracking and IT service desk operations."],
+      ["Supply of Electrical Cables and Fittings", "Supply of approved electrical cables, switches, sockets and fittings."],
+      ["Repair of Classroom Blocks and Roofs", "Repair and waterproofing works for classrooms and school buildings."],
+      ["Procurement of Ambulance Vehicles", "Supply and delivery of fully equipped emergency response vehicles."],
+      ["Cloud Hosting and Data Backup Services", "Managed hosting, secure backup and disaster recovery services."],
+      ["Supply of Agricultural Machinery", "Supply of tractors, implements and related agricultural machinery."],
+      ["Installation of Street Lighting System", "Supply and installation of LED streetlights and control equipment."],
+      ["Training Services for Public-Sector Staff", "Delivery of professional development workshops and training sessions."],
+      ["Supply of Furniture for Hospital Wards", "Supply of patient chairs, bedside tables and ward furniture."],
+      ["Drainage Channel Cleaning and Desilting", "Cleaning, desilting and disposal of waste from drainage channels."],
+      ["Procurement of Server and Storage Hardware", "Supply, installation and configuration of enterprise server equipment."],
+      ["Printing of Forms, Registers and Official Documents", "Printing and delivery of approved forms, registers and stationery."],
+      ["Maintenance of Public Parks and Green Spaces", "Landscaping, horticulture and routine maintenance of public areas."],
+      ["Supply of Personal Computers for Colleges", "Supply of computers and accessories for college computer laboratories."],
+      ["Water Tank Construction and Rehabilitation", "Construction and rehabilitation of water storage tanks."],
+      ["Procurement of Diagnostic Imaging Equipment", "Supply and installation of diagnostic imaging systems."],
+      ["Security Guarding Services", "Provision of trained security personnel for designated facilities."],
+      ["Repair and Maintenance of Office Generators", "Servicing, inspection and repair of standby generators."],
+      ["Supply of Books for Public Libraries", "Supply and delivery of approved books and reference materials."],
+      ["Development of Management Information System", "Development and deployment of a centralised management information system."],
+      ["Procurement of Networking and Communication Equipment", "Supply of routers, switches, access points and communication devices."]
+    ];
+
+    const activeIndexes = new Set([4, 6]); // Two sample active tenders
+    const list = document.getElementById("tenderList");
+    const countSelect = document.getElementById("tenderCount");
+    const highlightCheckbox = document.getElementById("highlightActive");
+
+    function renderTenders() {
+      const count = Number(countSelect.value);
+      const highlight = highlightCheckbox.checked;
+      list.innerHTML = "";
+
+      tenderTitles.slice(0, count).forEach(([title, description], index) => {
+        const active = activeIndexes.has(index);
+        const article = document.createElement("article");
+        article.className = "tender" +
+          (highlight && active ? " is-active" : "") +
+          (highlight && !active ? " is-dimmed" : "");
+
+        const serial = document.createElement("div");
+        serial.className = "serial";
+        serial.textContent = String(index + 1).padStart(2, "0");
+
+        const content = document.createElement("div");
+        content.className = "tender-content";
+
+        const titleLine = document.createElement("div");
+        titleLine.className = "title-line";
+
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = active ? "Active" : "Closed";
+
+        const desc = document.createElement("p");
+        desc.className = "description";
+        desc.textContent = description;
+
+        titleLine.append(heading, status);
+        content.append(titleLine, desc);
+        article.append(serial, content);
+        list.append(article);
+      });
+    }
+
+    countSelect.addEventListener("change", renderTenders);
+    highlightCheckbox.addEventListener("change", renderTenders);
+    renderTenders();
+  </script>
+</body>
+</html>
