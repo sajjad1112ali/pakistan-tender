@@ -3,36 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fa">
+  <meta name="theme-color" content="#eef2f6">
   <title>Pakistan Tender Listings</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #0f172a;
+      --ink: #0b1220;
       --ink-soft: #334155;
       --muted: #64748b;
-      --line: #e9edf3;
-      --line-strong: #dde3ec;
+      --line: #e6ecf1;
+      --line-strong: #d7e0e8;
       --surface: #ffffff;
       --surface-muted: #f8fafc;
-      --page: #f4f6fa;
+      --page: #eef2f6;
       --accent: #0f766e;
       --accent-bright: #10b981;
       --accent-soft: #e7f6f0;
-      --accent-line: #b9e6d4;
+      --accent-line: #cfe9e0;
+      --gold: #fcd34d;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .05);
-      --shadow-active: 0 8px 24px rgba(15, 118, 110, .12), 0 2px 6px rgba(15, 118, 110, .08);
-      --radius: 16px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 26px -14px rgba(15, 23, 42, .18);
+      --radius: 18px;
       --ease: cubic-bezier(.4, 0, .2, 1);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
+      min-height: 100vh;
       background:
-        radial-gradient(1200px 500px at 50% -260px, #ffffff 0%, transparent 70%),
-        var(--page);
+        radial-gradient(900px 460px at 8% -12%, #d9f2ea 0%, transparent 58%),
+        radial-gradient(760px 400px at 96% -6%, #e4ecfb 0%, transparent 55%),
+        linear-gradient(180deg, #f6f9fb 0%, var(--page) 60%, #e9eef3 100%);
+      background-attachment: fixed;
       color: var(--ink);
       font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-feature-settings: "cv11", "ss01";
@@ -40,17 +44,27 @@
       text-rendering: optimizeLegibility;
     }
     main {
-      width: min(100%, 760px);
+      width: min(100%, 820px);
       margin: 0 auto;
-      padding: 16px 12px 40px;
+      padding: 16px 14px 48px;
     }
     .controls {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px 12px;
-      margin: 0 2px 140px;
+      margin: 0 0 26px;
+      padding: 10px 12px;
       flex-wrap: wrap;
+      border-radius: 15px;
+      border: 1px solid rgba(226, 232, 240, .9);
+      background: rgba(255, 255, 255, .74);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      backdrop-filter: blur(16px) saturate(180%);
+      box-shadow: 0 12px 32px -18px rgba(15, 23, 42, .28), 0 1px 2px rgba(15, 23, 42, .05);
     }
     .count-control, .active-control {
       min-height: 44px;
@@ -65,7 +79,7 @@
     select {
       appearance: none;
       border: 1px solid var(--line-strong);
-      border-radius: 11px;
+      border-radius: 10px;
       background: var(--surface);
       color: var(--ink);
       padding: 9px 32px 9px 12px;
@@ -73,48 +87,121 @@
       font-weight: 600;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
-      transition: border-color .18s var(--ease), box-shadow .18s var(--ease), transform .12s var(--ease);
+      transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 11px center;
     }
-    select:hover { border-color: #c9d2df; box-shadow: var(--shadow-md); }
+    select:hover { border-color: #c1cddb; box-shadow: var(--shadow-md); }
     select:focus-visible {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, .16);
     }
     .active-control {
+      position: relative;
       cursor: pointer;
       user-select: none;
       padding: 6px 10px 6px 8px;
-      border-radius: 11px;
+      border-radius: 10px;
       transition: background .18s var(--ease);
     }
     .active-control:hover { background: rgba(15, 23, 42, .04); }
     .active-control input {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
       margin: 0;
-      cursor: pointer;
+    }
+    .switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #d3dbe4;
+      transition: background .2s var(--ease);
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .25);
+      transition: transform .2s var(--ease);
+    }
+    .active-control input:checked + .switch {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    }
+    .active-control input:checked + .switch::after {
+      transform: translateX(16px);
+    }
+    .active-control input:focus-visible + .switch {
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .2);
+    }
+    .page-head {
+      margin: 0 2px 18px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 9px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, .16);
+    }
+    .list-heading {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -.032em;
+      color: var(--ink);
+    }
+    .subheading {
+      margin: 8px 0 0;
+      max-width: 46ch;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+      letter-spacing: -.005em;
     }
     .list {
       display: grid;
-      gap: 11px;
+      gap: 12px;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .tender {
       position: relative;
-      background: linear-gradient(180deg, #ffffff 0%, #f4fdf9 100%);
-      border: 1px solid var(--accent-line);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fdfb 100%);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 16px 16px 15px;
+      padding: 17px 16px 16px 18px;
       display: grid;
-      grid-template-columns: 30px minmax(0, 1fr);
-      gap: 11px;
-      box-shadow: var(--shadow-active);
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 13px;
+      box-shadow: var(--shadow-card);
+      animation: rise .5s var(--ease) both;
       transition:
-        opacity .22s var(--ease),
         border-color .22s var(--ease),
         background .22s var(--ease),
         box-shadow .22s var(--ease),
@@ -123,30 +210,31 @@
     .tender::before {
       content: "";
       position: absolute;
-      inset: 14px auto 14px 0;
+      inset: 15px auto 15px 0;
       width: 3px;
       border-radius: 0 4px 4px 0;
       background: linear-gradient(180deg, var(--accent-bright), var(--accent));
       transition: background .22s var(--ease), width .22s var(--ease);
     }
     .tender:hover {
-      border-color: var(--accent);
-      box-shadow: 0 10px 28px rgba(15, 118, 110, .16), 0 2px 6px rgba(15, 118, 110, .10);
-      transform: translateY(-1px);
+      border-color: var(--accent-line);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, .04), 0 18px 38px -20px rgba(15, 118, 110, .4);
+      transform: translateY(-2px);
     }
     .serial {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: var(--accent-soft);
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f0faf6, var(--accent-soft));
       color: var(--accent);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      transition: background .22s var(--ease), color .22s var(--ease);
+      box-shadow: inset 0 0 0 1px var(--accent-line);
+      transition: background .22s var(--ease), color .22s var(--ease), box-shadow .22s var(--ease);
     }
     .tender-content { min-width: 0; }
     .title-line {
@@ -157,10 +245,10 @@
     }
     h2 {
       margin: 0;
-      font-size: 15px;
-      line-height: 1.4;
-      font-weight: 650;
-      letter-spacing: -.015em;
+      font-size: 15.5px;
+      line-height: 1.38;
+      font-weight: 700;
+      letter-spacing: -.018em;
       color: var(--ink);
       overflow-wrap: anywhere;
       text-wrap: pretty;
@@ -169,7 +257,7 @@
       margin: 6px 0 0;
       color: var(--muted);
       font-size: 12.5px;
-      line-height: 1.58;
+      line-height: 1.6;
       overflow-wrap: anywhere;
       text-wrap: pretty;
     }
@@ -180,10 +268,10 @@
       gap: 5px;
       border-radius: 999px;
       padding: 4px 9px;
-      font-size: 10px;
-      line-height: 1.25;
+      font-size: 9.5px;
+      line-height: 1.3;
       font-weight: 700;
-      letter-spacing: .04em;
+      letter-spacing: .05em;
       text-transform: uppercase;
       white-space: nowrap;
       background: var(--accent-soft);
@@ -200,59 +288,76 @@
       box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
     }
     .tender.is-highlighted {
-      border-color: transparent;
-      padding: 19px 18px 18px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #0f766e 0%, #115e59 58%, #0b3f3a 100%);
-      box-shadow: 0 16px 36px rgba(15, 118, 110, .28), 0 3px 10px rgba(15, 118, 110, .18);
+      border-color: rgba(16, 185, 129, .38);
+      border-radius: 20px;
+      padding: 22px 19px 20px 21px;
+      background:
+        radial-gradient(135% 150% at 100% 0%, rgba(16, 185, 129, .38), transparent 55%),
+        linear-gradient(135deg, #0c5f57 0%, #0a4b45 55%, #073531 100%);
+      box-shadow:
+        0 26px 52px -18px rgba(6, 78, 59, .55),
+        0 10px 22px -12px rgba(6, 78, 59, .5);
     }
     .tender.is-highlighted::before {
       width: 4px;
-      background: linear-gradient(180deg, #fcd34d, #f59e0b);
+      background: linear-gradient(180deg, var(--gold), #f59e0b);
+    }
+    .tender.is-highlighted::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
     }
     .tender.is-highlighted:hover {
-      border-color: transparent;
-      box-shadow: 0 20px 44px rgba(15, 118, 110, .34), 0 3px 10px rgba(15, 118, 110, .22);
+      border-color: rgba(16, 185, 129, .6);
+      box-shadow:
+        0 30px 60px -18px rgba(6, 78, 59, .6),
+        0 12px 26px -12px rgba(6, 78, 59, .55);
     }
     .tender.is-highlighted .serial {
-      background: rgba(255, 255, 255, .14);
-      color: #fde68a;
+      background: rgba(255, 255, 255, .12);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(252, 211, 77, .35);
     }
     .tender.is-highlighted h2 {
       color: #ffffff;
-      font-size: 16.5px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: -.025em;
+      letter-spacing: -.026em;
     }
     .tender.is-highlighted .description {
-      color: rgba(255, 255, 255, .80);
+      color: rgba(255, 255, 255, .78);
     }
     .tender.is-highlighted .status {
-      background: rgba(252, 211, 77, .16);
-      color: #fcd34d;
-      box-shadow: inset 0 0 0 1px rgba(252, 211, 77, .38);
+      background: rgba(252, 211, 77, .14);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(252, 211, 77, .4);
     }
     @media (min-width: 600px) {
-      main { padding: 28px 20px 56px; }
-      .controls { margin-bottom: 100px;  }
-      .tender { padding: 18px 19px; grid-template-columns: 34px minmax(0, 1fr); gap: 13px; }
-      .serial { width: 30px; height: 30px; border-radius: 9px; font-size: 12px; }
-      h2 { font-size: 16px; }
-      .tender.is-highlighted { padding: 22px 21px 20px; }
-      .tender.is-highlighted h2 { font-size: 18px; }
+      main { padding: 26px 22px 64px; }
+      .controls { margin-bottom: 30px; }
+      .list-heading { font-size: 34px; }
+      .subheading { font-size: 14px; }
+      .tender { padding: 19px 20px 18px 22px; grid-template-columns: 36px minmax(0, 1fr); gap: 15px; }
+      .serial { width: 34px; height: 34px; border-radius: 11px; font-size: 12.5px; }
+      h2 { font-size: 16.5px; }
       .description { font-size: 13px; }
-      .list { gap: 12px; }
+      .tender.is-highlighted { padding: 25px 23px 22px 25px; }
+      .tender.is-highlighted h2 { font-size: 19px; }
+      .list { gap: 14px; }
     }
     @media (max-width: 360px) {
       .controls { align-items: flex-start; }
       .title-line { flex-wrap: wrap; }
       .status { margin-top: 1px; }
-      .tender { grid-template-columns: 26px minmax(0, 1fr); gap: 9px; }
-      .serial { width: 24px; height: 24px; font-size: 10px; }
+      .tender { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+      .serial { width: 26px; height: 26px; font-size: 10.5px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      * { transition: none !important; }
+      * { transition: none !important; animation: none !important; }
       .tender:hover { transform: none; }
     }
   </style>
@@ -269,9 +374,15 @@
       </label>
       <label class="active-control">
         <input id="highlightActive" type="checkbox" checked>
+        <span class="switch" aria-hidden="true"></span>
         Highlight active tenders
       </label>
     </section>
+    <header class="page-head">
+      <p class="eyebrow">Pakistan Tender Portal</p>
+      <h1 class="list-heading">Active Tenders</h1>
+      <p class="subheading">Browse verified public procurement opportunities from across the country.</p>
+    </header>
     <section class="list" id="tenderList" aria-label="Tender listings"></section>
   </main>
 
@@ -330,7 +441,7 @@
       ["Procurement of Networking and Communication Equipment", "Supply of routers, switches, access points and communication devices."]
     ];
     // Tender indexes (0-based) that receive the prominent highlight treatment.
-    const highlightedTenderIndexes = [1, 2];
+    const highlightedTenderIndexes = [6, 8];
 
     const list = document.getElementById("tenderList");
     const countSelect = document.getElementById("tenderCount");
@@ -345,6 +456,7 @@
         const isHighlighted = highlightedTenderIndexes.includes(index);
         const article = document.createElement("article");
         article.className = "tender" + (highlight && isHighlighted ? " is-highlighted" : "");
+        article.style.animationDelay = `${Math.min(index, 12) * 22}ms`;
 
         const serial = document.createElement("div");
         serial.className = "serial";
@@ -361,7 +473,7 @@
 
         const status = document.createElement("span");
         status.className = "status";
-        status.textContent = highlight && isHighlighted ? "Highlighted" : "Active";
+        status.textContent = highlight && isHighlighted ? "Active" : "Active";
 
         const desc = document.createElement("p");
         desc.className = "description";
