@@ -20,7 +20,6 @@
       --accent-bright: #10b981;
       --accent-soft: #e7f6f0;
       --accent-line: #b9e6d4;
-      --inactive-opacity: .46;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .05);
       --shadow-active: 0 8px 24px rgba(15, 118, 110, .12), 0 2px 6px rgba(15, 118, 110, .08);
@@ -106,14 +105,14 @@
     }
     .tender {
       position: relative;
-      background: var(--surface);
-      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f4fdf9 100%);
+      border: 1px solid var(--accent-line);
       border-radius: var(--radius);
       padding: 16px 16px 15px;
       display: grid;
       grid-template-columns: 30px minmax(0, 1fr);
       gap: 11px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-active);
       transition:
         opacity .22s var(--ease),
         border-color .22s var(--ease),
@@ -121,9 +120,18 @@
         box-shadow .22s var(--ease),
         transform .22s var(--ease);
     }
+    .tender::before {
+      content: "";
+      position: absolute;
+      inset: 14px auto 14px 0;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+      transition: background .22s var(--ease), width .22s var(--ease);
+    }
     .tender:hover {
-      border-color: var(--line-strong);
-      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(15, 118, 110, .16), 0 2px 6px rgba(15, 118, 110, .10);
       transform: translateY(-1px);
     }
     .serial {
@@ -133,8 +141,8 @@
       width: 26px;
       height: 26px;
       border-radius: 8px;
-      background: var(--surface-muted);
-      color: #94a3b8;
+      background: var(--accent-soft);
+      color: var(--accent);
       font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -178,9 +186,10 @@
       letter-spacing: .04em;
       text-transform: uppercase;
       white-space: nowrap;
-      background: #f1f5f9;
-      color: #64748b;
-      transition: background .22s var(--ease), color .22s var(--ease);
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-line);
+      transition: background .22s var(--ease), color .22s var(--ease), box-shadow .22s var(--ease);
     }
     .status::before {
       content: "";
@@ -190,35 +199,38 @@
       background: currentColor;
       box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
     }
-    .tender.is-active {
-      border-color: var(--accent-line);
-      background: linear-gradient(180deg, #ffffff 0%, #f4fdf9 100%);
-      box-shadow: var(--shadow-active);
+    .tender.is-highlighted {
+      border-color: transparent;
+      padding: 19px 18px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 58%, #0b3f3a 100%);
+      box-shadow: 0 16px 36px rgba(15, 118, 110, .28), 0 3px 10px rgba(15, 118, 110, .18);
     }
-    .tender.is-active::before {
-      content: "";
-      position: absolute;
-      inset: 14px auto 14px 0;
-      width: 3px;
-      border-radius: 0 4px 4px 0;
-      background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+    .tender.is-highlighted::before {
+      width: 4px;
+      background: linear-gradient(180deg, #fcd34d, #f59e0b);
     }
-    .tender.is-active .serial {
-      background: var(--accent-soft);
-      color: var(--accent);
+    .tender.is-highlighted:hover {
+      border-color: transparent;
+      box-shadow: 0 20px 44px rgba(15, 118, 110, .34), 0 3px 10px rgba(15, 118, 110, .22);
     }
-    .tender.is-active .status {
-      background: var(--accent-soft);
-      color: var(--accent);
-      box-shadow: inset 0 0 0 1px var(--accent-line);
+    .tender.is-highlighted .serial {
+      background: rgba(255, 255, 255, .14);
+      color: #fde68a;
     }
-    .tender.is-dimmed {
-      opacity: var(--inactive-opacity);
-      filter: saturate(.85);
+    .tender.is-highlighted h2 {
+      color: #ffffff;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -.025em;
     }
-    .tender.is-dimmed:hover {
-      opacity: .72;
-      filter: none;
+    .tender.is-highlighted .description {
+      color: rgba(255, 255, 255, .80);
+    }
+    .tender.is-highlighted .status {
+      background: rgba(252, 211, 77, .16);
+      color: #fcd34d;
+      box-shadow: inset 0 0 0 1px rgba(252, 211, 77, .38);
     }
     @media (min-width: 600px) {
       main { padding: 28px 20px 56px; }
@@ -226,6 +238,8 @@
       .tender { padding: 18px 19px; grid-template-columns: 34px minmax(0, 1fr); gap: 13px; }
       .serial { width: 30px; height: 30px; border-radius: 9px; font-size: 12px; }
       h2 { font-size: 16px; }
+      .tender.is-highlighted { padding: 22px 21px 20px; }
+      .tender.is-highlighted h2 { font-size: 18px; }
       .description { font-size: 13px; }
       .list { gap: 12px; }
     }
@@ -315,8 +329,9 @@
       ["Development of Management Information System", "Development and deployment of a centralised management information system."],
       ["Procurement of Networking and Communication Equipment", "Supply of routers, switches, access points and communication devices."]
     ];
+    // Tender indexes (0-based) that receive the prominent highlight treatment.
+    const highlightedTenderIndexes = [1, 2];
 
-    const activeIndexes = new Set([4, 6]); // Two sample active tenders
     const list = document.getElementById("tenderList");
     const countSelect = document.getElementById("tenderCount");
     const highlightCheckbox = document.getElementById("highlightActive");
@@ -327,11 +342,9 @@
       list.innerHTML = "";
 
       tenderTitles.slice(0, count).forEach(([title, description], index) => {
-        const active = activeIndexes.has(index);
+        const isHighlighted = highlightedTenderIndexes.includes(index);
         const article = document.createElement("article");
-        article.className = "tender" +
-          (highlight && active ? " is-active" : "") +
-          (highlight && !active ? " is-dimmed" : "");
+        article.className = "tender" + (highlight && isHighlighted ? " is-highlighted" : "");
 
         const serial = document.createElement("div");
         serial.className = "serial";
@@ -348,7 +361,7 @@
 
         const status = document.createElement("span");
         status.className = "status";
-        status.textContent = active ? "Active" : "Closed";
+        status.textContent = highlight && isHighlighted ? "Highlighted" : "Active";
 
         const desc = document.createElement("p");
         desc.className = "description";
