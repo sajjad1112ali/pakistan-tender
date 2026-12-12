@@ -28,15 +28,20 @@
       --ease: cubic-bezier(.4, 0, .2, 1);
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      background-color: #e9eef3;
+      background-image:
+        radial-gradient(900px 460px at 8% -60px, #d9f2ea 0%, rgba(217, 242, 234, 0) 58%),
+        radial-gradient(760px 400px at 96% -20px, #e4ecfb 0%, rgba(228, 236, 251, 0) 55%),
+        linear-gradient(180deg, #f6f9fb 0%, var(--page) 60%, #e9eef3 100%);
+      background-repeat: no-repeat, no-repeat, no-repeat;
+      background-size: 100% 900px, 100% 800px, 100% 100%;
+    }
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        radial-gradient(900px 460px at 8% -12%, #d9f2ea 0%, transparent 58%),
-        radial-gradient(760px 400px at 96% -6%, #e4ecfb 0%, transparent 55%),
-        linear-gradient(180deg, #f6f9fb 0%, var(--page) 60%, #e9eef3 100%);
-      background-attachment: fixed;
+      background: transparent;
       color: var(--ink);
       font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-feature-settings: "cv11", "ss01";
@@ -58,9 +63,7 @@
       flex-wrap: wrap;
       border-radius: 15px;
       border: 1px solid rgba(226, 232, 240, .9);
-      background: rgba(255, 255, 255, .74);
-      -webkit-backdrop-filter: blur(16px) saturate(180%);
-      backdrop-filter: blur(16px) saturate(180%);
+      background: rgba(255, 255, 255, .94);
       box-shadow: 0 12px 32px -18px rgba(15, 23, 42, .28), 0 1px 2px rgba(15, 23, 42, .05);
     }
     .count-control, .active-control {
@@ -179,6 +182,62 @@
       line-height: 1.55;
       letter-spacing: -.005em;
     }
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .search-bar input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 13px;
+      font: inherit;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+    .search-bar input:hover { border-color: #c1cddb; }
+    .search-bar input:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .16);
+    }
+    .search-bar button {
+      flex: 0 0 auto;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+      color: #ffffff;
+      padding: 10px 20px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -12px rgba(15, 118, 110, .7);
+      transition: filter .18s var(--ease), transform .18s var(--ease);
+    }
+    .search-bar button:hover { filter: brightness(1.05); }
+    .search-bar button:active { transform: translateY(1px); }
+    .search-bar button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .24);
+    }
+    .no-results {
+      margin: 0 0 16px;
+      padding: 22px 16px;
+      text-align: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
     .list {
       display: grid;
       gap: 12px;
@@ -204,6 +263,7 @@
         box-shadow .22s var(--ease),
         transform .22s var(--ease);
     }
+    .tender[hidden] { display: none; }
     .tender::before {
       content: "";
       position: absolute;
@@ -383,6 +443,11 @@
       <h1 class="list-heading">Active Tenders</h1>
       <p class="subheading">Browse verified public procurement opportunities from across the country.</p>
     </header>
+    <section class="search-bar" aria-label="Tender search">
+      <input id="tenderSearch" type="text" placeholder="Search tenders…" aria-label="Search tenders">
+      <button id="filterBtn" type="button">Filter</button>
+    </section>
+    <p class="no-results" id="noResults" hidden>No relevant results found.</p>
     <section class="list" id="tenderList" aria-label="Tender listings"></section>
   </main>
 
@@ -596,11 +661,16 @@
     const list = document.getElementById("tenderList");
     const countSelect = document.getElementById("tenderCount");
     const highlightCheckbox = document.getElementById("highlightActive");
+    const searchInput = document.getElementById("tenderSearch");
+    const filterBtn = document.getElementById("filterBtn");
+    const noResults = document.getElementById("noResults");
 
     function renderTenders() {
       const count = Number(countSelect.value);
       const highlight = highlightCheckbox.checked;
       list.innerHTML = "";
+      list.hidden = false;
+      noResults.hidden = true;
 
       tenderTitles.slice(0, count).forEach(([title, description], index) => {
         const isHighlighted = highlightedTenderIndexes.includes(index);
@@ -635,6 +705,13 @@
         list.append(article);
       });
     }
+
+    filterBtn.addEventListener("click", () => {
+      list.querySelectorAll(".tender").forEach((tender) => {
+        tender.hidden = true;
+      });
+      noResults.hidden = false;
+    });
 
     countSelect.addEventListener("change", renderTenders);
     highlightCheckbox.addEventListener("change", renderTenders);
